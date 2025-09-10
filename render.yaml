@@ -1,0 +1,52 @@
+# Render Blueprint for HIPAA RAG API
+# Deploy with: render-cli blueprint render.yaml
+
+services:
+  # Main API service
+  - type: web
+    name: hipaa-rag-api
+    env: docker
+    plan: starter  # Upgrade to standard for production
+    region: oregon  # Choose region for data residency compliance
+    buildCommand: docker build -t hipaa-rag-api .
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port 10000
+    healthCheckPath: /healthz
+    autoDeploy: true
+    
+    # Environment variables
+    envVars:
+      - key: API_KEY
+        generateValue: true  # Auto-generate secure API key
+      
+      - key: ALLOW_ORIGINS
+        value: "https://your-frontend.vercel.app"  # Replace with your frontend domain
+      
+      - key: DEBUG
+        value: "false"
+      
+      - key: LOG_LEVEL
+        value: "INFO"
+      
+      - key: LOG_JSON
+        value: "true"
+    
+    # Disk storage for future file uploads (Phase 2)
+    disk:
+      name: app-storage
+      mountPath: /app/storage
+      sizeGB: 10
+
+# Redis for future background jobs (Phase 2)  
+  - type: redis
+    name: hipaa-rag-redis
+    plan: starter
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []  # Restrict access to your services only
+
+# Note: PostgreSQL with pgvector will be added in Phase 2
+# databases:
+#   - name: hipaa-rag-db
+#     databaseName: ragdb
+#     user: raguser
+#     plan: starter
+#     region: oregon
