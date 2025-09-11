@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 import uvicorn
 
 from app.core.config import settings
-from app.routers import health, uploads, retrieval
+from app.routers import health, uploads, retrieval, debug
 from app.routers import chat
 
 
@@ -141,6 +141,7 @@ app.include_router(health.router)
 app.include_router(chat.router)  
 app.include_router(uploads.router)
 app.include_router(retrieval.router)
+app.include_router(debug.router)
 
 
 # Root endpoint
