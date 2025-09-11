@@ -13,7 +13,6 @@ from app.database import get_database
 from app.embeddings import get_embedding_provider
 from app.chat import get_rag_composer
 from app.routers.retrieval import perform_semantic_search
-from app.services.conversation import get_conversation_service
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/v1", tags=["chat"])
