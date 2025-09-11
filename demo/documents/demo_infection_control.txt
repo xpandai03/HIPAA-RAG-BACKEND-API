@@ -1,0 +1,122 @@
+INFECTION CONTROL PROCEDURES
+Healthcare Organization
+Effective Date: January 2025
+
+PURPOSE
+This document outlines infection control procedures to prevent the transmission of infectious diseases and maintain a safe healthcare environment for patients, staff, and visitors.
+
+SECTION 1: HAND HYGIENE PROTOCOLS
+
+1.1 Hand Washing Requirements
+All staff must perform hand hygiene:
+- Before and after patient contact
+- Before and after wearing gloves
+- After contact with contaminated surfaces
+- Before eating, drinking, or touching face
+- When hands are visibly soiled
+
+1.2 Hand Washing Technique
+Proper hand washing procedure:
+1. Wet hands with warm water
+2. Apply soap and lather for at least 20 seconds
+3. Scrub all surfaces including between fingers and under nails
+4. Rinse thoroughly with water
+5. Dry with single-use paper towel
+6. Use towel to turn off faucet
+
+1.3 Hand Sanitizer Use
+Alcohol-based hand sanitizer may be used when hands are not visibly soiled:
+- Apply sufficient amount to cover all hand surfaces
+- Rub hands together until dry (approximately 20 seconds)
+- Do not rinse or wipe off before sanitizer dries
+
+SECTION 2: PERSONAL PROTECTIVE EQUIPMENT (PPE)
+
+2.1 PPE Selection Guidelines
+Select appropriate PPE based on exposure risk:
+- Standard precautions: gloves and eye protection if splashing expected
+- Contact precautions: gown and gloves for all patient contact
+- Droplet precautions: surgical mask within 3 feet of patient
+- Airborne precautions: N95 respirator in negative pressure room
+
+2.2 PPE Donning Procedure
+Put on PPE in the correct order:
+1. Perform hand hygiene
+2. Put on gown, tie at neck and waist
+3. Apply mask or respirator, secure straps
+4. Put on eye protection if required
+5. Put on gloves, extend over gown cuffs
+
+2.3 PPE Doffing Procedure
+Remove PPE safely to avoid contamination:
+1. Remove gloves first, avoid touching outer surface
+2. Remove gown, roll into bundle
+3. Perform hand hygiene
+4. Remove eye protection from behind
+5. Remove mask by straps, avoid touching front
+6. Perform final hand hygiene
+
+SECTION 3: ISOLATION PRECAUTIONS
+
+3.1 Standard Precautions
+Apply to all patients regardless of diagnosis:
+- Treat all body fluids as potentially infectious
+- Use appropriate PPE for anticipated exposures
+- Practice safe injection techniques
+- Follow respiratory hygiene and cough etiquette
+
+3.2 Transmission-Based Precautions
+Additional precautions for known or suspected infections:
+
+Contact Precautions:
+- Used for infections spread by direct contact
+- Private room or cohort with same infection
+- Dedicated equipment when possible
+- Gown and gloves for all room entry
+
+Droplet Precautions:
+- Used for infections spread by large droplets
+- Private room or maintain 3-foot separation
+- Surgical mask for healthcare workers
+- Limit patient transport
+
+Airborne Precautions:
+- Used for infections spread by small airborne particles
+- Negative pressure room required
+- N95 respirator for all room entry
+- Minimize patient transport
+
+SECTION 4: ENVIRONMENTAL CLEANING
+
+4.1 Routine Cleaning
+Daily cleaning of all patient care areas:
+- High-touch surfaces cleaned at least twice daily
+- Use EPA-approved hospital disinfectants
+- Follow manufacturer's contact time instructions
+- Clean from least to most contaminated areas
+
+4.2 Terminal Cleaning
+Thorough cleaning after patient discharge:
+- Remove all disposable items
+- Clean all surfaces with appropriate disinfectant
+- Allow proper contact time before next patient
+- Inspect room for completeness before clearance
+
+SECTION 5: OUTBREAK MANAGEMENT
+
+5.1 Outbreak Recognition
+Monitor for unusual patterns:
+- Increased infection rates above baseline
+- Clustering of similar infections
+- Healthcare-associated infections
+- Resistance patterns in microorganisms
+
+5.2 Outbreak Response
+Immediate actions when outbreak suspected:
+1. Report to Infection Control Officer within 2 hours
+2. Implement enhanced precautions
+3. Review and reinforce infection control practices
+4. Conduct epidemiological investigation
+5. Implement control measures as directed
+
+For immediate infection control questions, contact the Infection Control Officer at iccontrol@healthcare.org or extension 4444.
