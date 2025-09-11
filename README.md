@@ -1,160 +1,431 @@
-# HIPAA RAG API - Phase 1 Skeleton
+# HIPAA RAG API - Phase 2A
 
-Production-ready FastAPI skeleton for HIPAA-compliant RAG platform with SSE streaming, file uploads, and secure deployment on Render.
+FastAPI backend for HIPAA-compliant RAG (Retrieval-Augmented Generation) with document ingestion, vector embeddings, and semantic search.
 
 ## Features
 
-- ✅ **FastAPI** with SSE streaming chat endpoint
-- ✅ **File upload** validation and processing stub
-- ✅ **API key authentication** with request logging
-- ✅ **CORS security** with configurable origins
-- ✅ **Structured logging** for HIPAA audit compliance
-- ✅ **Docker containerization** with security best practices
-- ✅ **Render deployment** with health checks and auto-scaling
-- ✅ **Type safety** with Pydantic models and mypy
-- ✅ **Linting/formatting** with ruff and black
+- ✅ **PostgreSQL + pgvector** - Vector database for semantic search
+- ✅ **Azure OpenAI Embeddings** - text-embedding-3-large integration
+- ✅ **Background Processing** - Redis + RQ for async document ingestion
+- ✅ **Document Parsing** - PDF and text file support with chunking
+- ✅ **Semantic Search** - Cosine similarity search with pgvector
+- ✅ **HIPAA Compliance** - No PHI in logs, secure processing pipeline
+- ✅ **Real-time SSE** - Server-Sent Events for streaming responses
+- ✅ **Docker + Render** - Production-ready deployment
 
 ## Quick Start
 
-### Local Development
+### 1. Local Development
 
-1. **Clone and setup:**
-   ```bash
-   cd hipaa-rag-api
-   python -m venv .venv
-   source .venv/bin/activate  # Windows: .venv\Scripts\activate
-   pip install -r requirements.txt
-   ```
-
-2. **Configure environment:**
-   ```bash
-   # Create .env file
-   echo "API_KEY=your-secret-api-key-here" > .env
-   echo "ALLOW_ORIGINS=http://localhost:3000,https://localhost:3000" >> .env
-   echo "DEBUG=true" >> .env
-   ```
-
-3. **Run locally:**
-   ```bash
-   uvicorn app.main:app --reload --port 8000
-   # API available at: http://localhost:8000
-   # Docs at: http://localhost:8000/docs
-   ```
-
-### Docker
-
-1. **Build and run:**
-   ```bash
-   docker build -t hipaa-rag-api .
-   docker run -p 8000:10000 -e API_KEY=test-key hipaa-rag-api
-   ```
-
-### Render Deployment
-
-1. **Prepare deployment:**
-   - Push code to GitHub repository
-   - Sign up for Render account with HIPAA BAA
-   - Update `render.yaml` with your frontend domain
-
-2. **Deploy via Render Dashboard:**
-   - Connect your GitHub repository
-   - Use "Blueprint" deployment with `render.yaml`
-   - Set environment variables in Render dashboard
-
-3. **Configure CORS:**
-   - Update `ALLOW_ORIGINS` environment variable in Render
-   - Add your Vercel/frontend domain: `https://your-app.vercel.app`
-
-## API Endpoints
-
-### Health Check
 ```bash
-curl https://your-api.onrender.com/healthz
+# Install dependencies
+pip install -r requirements.txt
+
+# Set up environment variables
+export DATABASE_URL="postgresql://user:pass@localhost:5432/ragdb"
+export REDIS_URL="redis://localhost:6379"
+export AZURE_OPENAI_ENDPOINT="https://your-resource.openai.azure.com/"
+export AZURE_OPENAI_API_KEY="your-api-key"
+export API_KEY="your-secret-key"
+
+# Enable pgvector extension (run in psql)
+CREATE EXTENSION IF NOT EXISTS vector;
+
+# Run database migrations
+alembic upgrade head
+
+# Start services
+uvicorn app.main:app --reload --port 8000  # API server
+python -m app.worker  # Background worker (separate terminal)
 ```
 
-### Chat Streaming (SSE)
+### 2. Deploy to Render
+
 ```bash
-curl -N -H "x-api-key: your-api-key" \
-     -H "Content-Type: application/json" \
-     -d '{"message": "Hello, can you help me?"}' \
-     https://your-api.onrender.com/v1/chat/stream
+# Update render.yaml with your Azure OpenAI credentials
+# Deploy with blueprint
+render-cli blueprint render.yaml
+
+# After deployment, enable pgvector in your database:
+psql $DATABASE_URL -c "CREATE EXTENSION IF NOT EXISTS vector;"
+
+# Run migrations
+alembic upgrade head
 ```
 
-### File Upload
-```bash
-curl -H "x-api-key: your-api-key" \
-     -F "file=@document.pdf" \
-     https://your-api.onrender.com/v1/uploads
-```
+## Phase 2A Endpoints
 
-## Development Tools
+### Document Ingestion
 
-### Code Quality
-```bash
-# Install dev dependencies
-pip install -e ".[dev]"
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| `POST` | `/v1/uploads` | Upload document for processing | Yes |
+| `GET` | `/v1/uploads/status` | Get processing statistics | Yes |
 
-# Format code
-black app tests
-ruff --fix app tests
+### Semantic Search
 
-# Type checking
-mypy app
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| `GET` | `/v1/retrieve` | Semantic search over documents | Yes |
+| `GET` | `/v1/retrieve/stats` | Get corpus statistics | Yes |
 
-# Run tests
-pytest
-```
+### RAG Chat
 
-### Pre-commit Setup
-```bash
-# Install pre-commit
-pip install pre-commit
-pre-commit install
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| `POST` | `/v1/chat/stream` | RAG-powered streaming chat with citations | Yes |
 
-# Run on all files
-pre-commit run --all-files
-```
+### Legacy Endpoints
 
-## Configuration
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| `GET` | `/healthz` | Health check | No |
 
-Key environment variables:
+## Environment Variables
+
+### Required
+
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `DATABASE_URL` | PostgreSQL connection string | `postgresql://user:pass@host:5432/db` |
+| `REDIS_URL` | Redis connection string | `redis://localhost:6379` |
+| `AZURE_OPENAI_ENDPOINT` | Azure OpenAI resource URL | `https://your-resource.openai.azure.com/` |
+| `AZURE_OPENAI_API_KEY` | Azure OpenAI API key | `your-api-key` |
+| `API_KEY` | API authentication key | `your-secret-key` |
+
+### Optional
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `API_KEY` | Authentication key for API access | `dev-override-change-in-production` |
-| `ALLOW_ORIGINS` | CORS allowed origins (comma-separated) | `http://localhost:3000,https://localhost:3000` |
-| `DEBUG` | Enable debug mode and docs | `false` |
+| `EMBED_MODEL` | Embedding model name | `text-embedding-3-large` |
+| `GEN_MODEL` | Chat generation model name | `gpt-4o-mini` |
+| `ALLOW_ORIGINS` | CORS allowed origins | `*` |
 | `LOG_LEVEL` | Logging level | `INFO` |
-| `LOG_JSON` | Enable structured JSON logging | `true` |
 
-## Security Notes
+## Database Setup
 
-- **TLS**: Enforced automatically on Render
-- **API Keys**: Rotate regularly, use secure generation
-- **CORS**: Restrict to your frontend domains only
-- **Logging**: No PHI/sensitive data in logs
-- **Headers**: Security headers configured via middleware
+### Enable pgvector Extension
 
-## Phase 2 Roadmap
+```sql
+-- Connect to your PostgreSQL database
+CREATE EXTENSION IF NOT EXISTS vector;
 
-- [ ] PostgreSQL + pgvector integration
-- [ ] Azure OpenAI embeddings and chat
-- [ ] Google Drive OAuth sync
-- [ ] Document chunking and indexing
-- [ ] Real RAG retrieval and streaming
-- [ ] Admin UI for tenant management
+-- Verify extension is installed
+SELECT * FROM pg_extension WHERE extname = 'vector';
+```
+
+### Run Migrations
+
+```bash
+# Apply all migrations
+alembic upgrade head
+
+# Create new migration (after model changes)
+alembic revision --autogenerate -m "Description"
+```
+
+### Database Schema
+
+```sql
+-- Documents table
+CREATE TABLE documents (
+    id UUID PRIMARY KEY,
+    tenant_id UUID NULL,  -- Multi-tenant ready
+    filename VARCHAR(255) NOT NULL,
+    mime_type VARCHAR(100) NOT NULL,
+    size_bytes INTEGER NOT NULL,
+    bytes_sha256 VARCHAR(64) UNIQUE NOT NULL,
+    status VARCHAR(50) NOT NULL DEFAULT 'uploaded',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Chunks table
+CREATE TABLE chunks (
+    id UUID PRIMARY KEY,
+    document_id UUID REFERENCES documents(id),
+    chunk_index INTEGER NOT NULL,
+    text TEXT NOT NULL,
+    token_count INTEGER NOT NULL,
+    meta_json JSONB,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Embeddings table with pgvector
+CREATE TABLE embeddings (
+    id UUID PRIMARY KEY,
+    chunk_id UUID REFERENCES chunks(id) UNIQUE,
+    vector vector(3072) NOT NULL,  -- text-embedding-3-large dimension
+    model_name VARCHAR(100) NOT NULL DEFAULT 'text-embedding-3-large',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+```
+
+## API Usage Examples
+
+### Upload Document
+
+```bash
+curl -X POST \
+  -H "x-api-key: your-api-key" \
+  -F "file=@policies.txt" \
+  https://hipaa-rag-api.onrender.com/v1/uploads
+
+# Response
+{
+  "document_id": "123e4567-e89b-12d3-a456-426614174000",
+  "filename": "policies.txt",
+  "size_bytes": 1048576,
+  "mime_type": "text/plain",
+  "status": "uploaded",
+  "job_id": "job-uuid"
+}
+```
+
+### Semantic Search
+
+```bash
+curl -G \
+  -H "x-api-key: your-api-key" \
+  -d "q=laser aftercare procedures" \
+  -d "k=6" \
+  -d "min_score=0.7" \
+  https://hipaa-rag-api.onrender.com/v1/retrieve
+
+# Response
+{
+  "query": "laser aftercare procedures",
+  "results": [
+    {
+      "document_id": "123e4567-e89b-12d3-a456-426614174000",
+      "document_filename": "policies.txt",
+      "chunk_index": 5,
+      "text": "After laser treatment, patients should...",
+      "score": 0.8234,
+      "meta": {
+        "source_file": "policies.txt",
+        "chunk_index": 5,
+        "total_chunks": 42
+      }
+    }
+  ],
+  "total_results": 1,
+  "processing_time_ms": 156.7
+}
+```
+
+### Check Processing Status
+
+```bash
+curl -H "x-api-key: your-api-key" \
+  https://hipaa-rag-api.onrender.com/v1/uploads/status
+
+# Response
+{
+  "total_documents": 5,
+  "processing": 1,
+  "indexed": 4,
+  "errors": 0,
+  "storage_used_mb": 12.5
+}
+```
+
+### RAG Chat with Streaming
+
+```bash
+curl -N \
+  -H "content-type: application/json" \
+  -H "x-api-key: your-api-key" \
+  -d '{"message":"What is our CO2 laser post-op protocol?","k":6}' \
+  https://hipaa-rag-api.onrender.com/v1/chat/stream
+
+# Streaming Response (SSE format)
+data: {"type":"citations","citations":[{"index":1,"document_name":"laser_sop.pdf","chunk_index":12,"score":0.856,"document_id":"..."}]}
+
+data: {"type":"content","content":"Based on our protocols, the CO2 laser post-operative care includes:\n\n1. **Immediate Care (0-24 hours):**\n   - Apply ice packs for 15-20 minutes every 2 hours"}
+
+data: {"type":"content","content":" (Laser SOP • #12)\n   - Keep the treated area clean and dry"}
+
+data: {"type":"content","content":" (Laser SOP • #13)\n\n2. **Follow-up Care (1-7 days):**\n   - Apply prescribed topical medications twice daily"}
+
+data: {"type":"done","finish_reason":"stop"}
+
+data: [DONE]
+```
+
+## Processing Pipeline
+
+### 1. Upload Phase
+- File validation (type, size)
+- SHA256 deduplication
+- Database record creation
+- Background job enqueue
+
+### 2. Processing Phase (Background Worker)
+- Document parsing (PDF, TXT)
+- Text chunking (1200 tokens, 15% overlap)
+- Embedding generation (batched)
+- Vector storage in pgvector
+
+### 3. Search Phase
+- Query embedding generation
+- Cosine similarity search
+- Results ranking and filtering
+- Response formatting
+
+### 4. RAG Chat Phase (Phase 2B)
+- Question analysis and context retrieval
+- Prompt composition with system instructions
+- Context truncation (6k token limit)
+- Azure OpenAI streaming generation
+- Citation metadata extraction
+- Real-time SSE response streaming
+
+## Worker Management
+
+### Start Worker Locally
+
+```bash
+# Start background worker
+python -m app.worker
+
+# Monitor Redis queue
+redis-cli monitor
+```
+
+### Production Worker (Render)
+
+The worker service is automatically deployed as a separate service in `render.yaml`:
+
+```yaml
+- type: worker
+  name: hipaa-rag-worker
+  env: docker
+  dockerCommand: python -m app.worker
+```
+
+## Supported File Types
+
+### Phase 2A Support
+
+- **Text Files**: `.txt`, `.md` (UTF-8 encoding)
+- **PDF Files**: `.pdf` (text extraction only)
+
+### Processing Limits
+
+- **File Size**: 10MB maximum
+- **Chunk Size**: 1200 tokens with 15% overlap
+- **Embedding Model**: Azure text-embedding-3-large (3072 dimensions)
+
+## Testing
+
+### Basic Functionality Test
+
+```bash
+# Test upload
+curl -X POST -H "x-api-key: $API_KEY" \
+  -F "file=@test.txt" http://localhost:8000/v1/uploads
+
+# Wait for processing (check logs)
+
+# Test retrieval
+curl -G -H "x-api-key: $API_KEY" \
+  -d "q=test query" -d "k=3" \
+  http://localhost:8000/v1/retrieve
+```
+
+### Database Test
+
+```sql
+-- Check document processing
+SELECT d.filename, d.status, COUNT(c.id) as chunks, COUNT(e.id) as embeddings
+FROM documents d
+LEFT JOIN chunks c ON d.id = c.document_id
+LEFT JOIN embeddings e ON c.id = e.chunk_id
+GROUP BY d.id, d.filename, d.status;
+
+-- Test vector similarity (after inserting test data)
+SELECT text, 1 - (vector <=> '[0.1,0.2,...]'::vector) as similarity
+FROM embeddings e
+JOIN chunks c ON e.chunk_id = c.id
+ORDER BY vector <=> '[0.1,0.2,...]'::vector
+LIMIT 5;
+```
 
 ## HIPAA Compliance
 
-- ✅ **Audit logging**: All requests logged with metadata
-- ✅ **Data minimization**: No PHI in logs or error messages
-- ✅ **Access controls**: API key authentication
-- ✅ **Encryption**: TLS in transit, container isolation
-- ✅ **Error handling**: Generic error responses
-- 🚧 **BAAs**: Render (required), Azure OpenAI (Phase 2)
+### Data Protection
+- **No PHI Logging**: Only document metadata and processing status logged
+- **Secure Processing**: Files processed in memory, not stored permanently
+- **Access Control**: API key authentication for all operations
+- **Audit Trail**: All operations logged with timestamps and IDs
+
+### Security Features
+- **SHA256 Deduplication**: Prevents duplicate processing
+- **Background Processing**: Isolates file handling from API requests
+- **Vector Isolation**: Embeddings separated from original content
+- **Error Boundaries**: Generic error messages prevent information disclosure
+
+## Troubleshooting
+
+### Common Issues
+
+1. **pgvector Extension Missing**
+   ```sql
+   CREATE EXTENSION IF NOT EXISTS vector;
+   ```
+
+2. **Worker Not Processing Jobs**
+   ```bash
+   # Check Redis connection
+   redis-cli ping
+   
+   # Check worker logs
+   python -m app.worker
+   ```
+
+3. **Azure OpenAI Errors**
+   ```bash
+   # Verify credentials
+   curl -H "api-key: $AZURE_OPENAI_API_KEY" \
+     "$AZURE_OPENAI_ENDPOINT/openai/deployments?api-version=2024-06-01"
+   ```
+
+4. **Empty Search Results**
+   ```sql
+   -- Check if documents are indexed
+   SELECT COUNT(*) FROM documents WHERE status = 'indexed';
+   ```
+
+### Performance Optimization
+
+- **Database**: Add connection pooling for high load
+- **Embeddings**: Batch multiple documents for efficiency
+- **Search**: Add caching for common queries
+- **Scaling**: Run multiple worker instances
+
+## Deployment Notes
+
+### Render Configuration
+
+1. **Database**: Enable pgvector extension manually
+2. **Environment**: Set all required variables in Render dashboard
+3. **Scaling**: Worker service scales independently from API
+4. **Monitoring**: Check service logs for processing status
+
+### Production Checklist
+
+- [ ] pgvector extension enabled
+- [ ] All environment variables set
+- [ ] Database migrations applied
+- [ ] Worker service running
+- [ ] API endpoints responding
+- [ ] Search returns results
+- [ ] Upload processing working
 
 ## Support
 
-- GitHub Issues: [your-repo/issues]
-- Documentation: `/docs` endpoint (development only)
-- Health Check: `/healthz` endpoint
+- **API Documentation**: Visit `/docs` for interactive OpenAPI docs
+- **Health Check**: Monitor `/healthz` endpoint
+- **Processing Status**: Check `/v1/uploads/status` for pipeline health
+- **Search Statistics**: Use `/v1/retrieve/stats` for corpus info

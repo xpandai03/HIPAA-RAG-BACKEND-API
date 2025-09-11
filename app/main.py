@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 import uvicorn
 
 from app.core.config import settings
-from app.routers import health, chat, uploads
+from app.routers import health, chat, uploads, retrieval
 
 
 # Configure structured logging for HIPAA compliance
@@ -139,6 +139,7 @@ async def log_requests(request: Request, call_next):
 app.include_router(health.router)
 app.include_router(chat.router)  
 app.include_router(uploads.router)
+app.include_router(retrieval.router)
 
 
 # Root endpoint

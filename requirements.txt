@@ -4,3 +4,23 @@ pydantic>=2.8.0
 pydantic-settings>=2.1.0
 python-multipart>=0.0.6
 typing-extensions>=4.8.0
+
+# Database & Migrations
+alembic>=1.13.0
+sqlalchemy>=2.0.0
+psycopg2-binary>=2.9.0
+pgvector>=0.2.0
+
+# Background Tasks
+redis>=5.0.0
+rq>=1.16.0
+
+# Document Processing
+pypdf>=3.17.0
+tiktoken>=0.7.0
+
+# Azure OpenAI
+openai>=1.40.0
+
+# Utilities
+python-magic>=0.4.27

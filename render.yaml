@@ -1,4 +1,4 @@
-# Render Blueprint for HIPAA RAG API
+# Render Blueprint for HIPAA RAG API Phase 2A
 # Deploy with: render-cli blueprint render.yaml
 
 services:
@@ -17,7 +17,7 @@ services:
         generateValue: true  # Auto-generate secure API key
       
       - key: ALLOW_ORIGINS
-        value: "https://your-frontend.vercel.app"  # Replace with your frontend domain
+        value: "https://hipaa-rag-frontend.vercel.app"  # Replace with your frontend domain
       
       - key: DEBUG
         value: "false"
@@ -27,24 +27,112 @@ services:
       
       - key: LOG_JSON
         value: "true"
-    
-    # Disk storage for future file uploads (Phase 2)
-    disk:
-      name: app-storage
-      mountPath: /app/storage
-      sizeGB: 10
+      
+      # Database configuration
+      - key: DATABASE_URL
+        fromDatabase:
+          name: hipaa-rag-db
+          property: connectionString
+      
+      # Redis configuration  
+      - key: REDIS_URL
+        fromService:
+          name: hipaa-rag-redis
+          type: redis
+          property: connectionString
+      
+      # Azure OpenAI configuration (set manually)
+      - key: AZURE_OPENAI_ENDPOINT
+        value: "https://your-resource.openai.azure.com/"  # Replace with your endpoint
+      
+      - key: AZURE_OPENAI_API_KEY
+        value: "your-api-key"  # Replace with your key (consider using secrets)
+      
+      # Dual API versions for different endpoints
+      - key: AZURE_OPENAI_API_VERSION_CHAT
+        value: "2025-01-01-preview"
+      
+      - key: AZURE_OPENAI_API_VERSION_EMBED
+        value: "2023-05-15"
+      
+      # Deployment names
+      - key: AZURE_OPENAI_DEPLOYMENT_CHAT
+        value: "gpt-4o-mini"
+      
+      - key: AZURE_OPENAI_DEPLOYMENT_EMBED
+        value: "text-embedding-3-large"
+      
+      - key: EMBED_MODEL
+        value: "text-embedding-3-large"
+      
+      - key: GEN_MODEL
+        value: "gpt-4o-mini"
 
-# Redis for future background jobs (Phase 2)  
+  # Background worker service for document processing
+  - type: worker
+    name: hipaa-rag-worker
+    env: docker
+    plan: starter
+    region: oregon
+    dockerCommand: python -m app.worker
+    
+    # Same environment variables as web service
+    envVars:
+      - key: API_KEY
+        generateValue: true  # Auto-generate secure API key (same as web service)
+      
+      - key: DATABASE_URL
+        fromDatabase:
+          name: hipaa-rag-db
+          property: connectionString
+      
+      - key: REDIS_URL
+        fromService:
+          name: hipaa-rag-redis
+          type: redis
+          property: connectionString
+      
+      - key: AZURE_OPENAI_ENDPOINT
+        value: "https://your-resource.openai.azure.com/"
+      
+      - key: AZURE_OPENAI_API_KEY
+        value: "your-api-key"
+      
+      # Dual API versions for different endpoints
+      - key: AZURE_OPENAI_API_VERSION_CHAT
+        value: "2025-01-01-preview"
+      
+      - key: AZURE_OPENAI_API_VERSION_EMBED
+        value: "2023-05-15"
+      
+      # Deployment names
+      - key: AZURE_OPENAI_DEPLOYMENT_CHAT
+        value: "gpt-4o-mini"
+      
+      - key: AZURE_OPENAI_DEPLOYMENT_EMBED
+        value: "text-embedding-3-large"
+      
+      - key: EMBED_MODEL
+        value: "text-embedding-3-large"
+      
+      - key: GEN_MODEL
+        value: "gpt-4o-mini"
+      
+      - key: LOG_LEVEL
+        value: "INFO"
+
+# Redis for background job queue
   - type: redis
     name: hipaa-rag-redis
     plan: starter
     maxmemoryPolicy: allkeys-lru
     ipAllowList: []  # Restrict access to your services only
 
-# Note: PostgreSQL with pgvector will be added in Phase 2
-# databases:
-#   - name: hipaa-rag-db
-#     databaseName: ragdb
-#     user: raguser
-#     plan: starter
-#     region: oregon
+# PostgreSQL with pgvector support
+databases:
+  - name: hipaa-rag-db
+    databaseName: ragdb
+    user: raguser
+    plan: starter
+    region: oregon
+    # Note: pgvector extension will be enabled manually via SQL
