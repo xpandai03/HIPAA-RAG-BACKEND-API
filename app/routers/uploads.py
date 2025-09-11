@@ -119,12 +119,23 @@ async def upload_file(
         db.commit()
         db.refresh(document)
         
-        # Enqueue background processing
-        job_id = enqueue_document_processing(
-            str(document.id),
-            content,
-            document.filename
-        )
+        # Process document immediately (sync) to fix chat functionality
+        try:
+            from app.worker import processor
+            import asyncio
+            
+            # Process document synchronously
+            success = await processor.process_document(
+                str(document.id),
+                content,
+                document.filename
+            )
+            
+            job_id = "sync_processed" if success else "sync_failed"
+            
+        except Exception as e:
+            logger.error(f"Synchronous document processing failed: {e}")
+            job_id = "sync_error"
         
         # Log upload metadata (HIPAA compliant - no content)
         logger.info(
