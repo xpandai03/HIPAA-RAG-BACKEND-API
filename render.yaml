@@ -74,7 +74,7 @@ services:
     env: docker
     plan: starter
     region: oregon
-    dockerCommand: python -m app.worker
+    dockerCommand: python app/worker.py
     
     # Same environment variables as web service
     envVars:

@@ -4,6 +4,8 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from pgvector.sqlalchemy import Vector
 import uuid
+from datetime import datetime
+from typing import Optional
 
 from .database import Base
 
@@ -64,3 +66,112 @@ class Embedding(Base):
 
     def __repr__(self):
         return f"<Embedding(id={self.id}, chunk_id={self.chunk_id}, model={self.model_name})>"
+
+
+class Conversation(Base):
+    """
+    Conversation model for managing chat sessions and OpenAI Assistant threads.
+    
+    Each conversation corresponds to an OpenAI Assistant thread and maintains
+    the conversation state across multiple messages.
+    """
+    __tablename__ = "conversations"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    
+    # OpenAI Assistant thread ID for maintaining conversation state
+    thread_id = Column(String(255), nullable=True, index=True)
+    
+    # Optional conversation title (generated from first message)
+    title = Column(String(200), nullable=True)
+    
+    # Conversation metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    
+    # Optional user/session identification (for future multi-user support)
+    user_id = Column(String(100), nullable=True, index=True)
+    
+    # Conversation status
+    status = Column(String(20), default="active")  # active, archived, deleted
+    
+    # Conversation metadata (RAG settings, preferences, etc.)
+    meta_json = Column(JSON, nullable=True)
+    
+    # Relationship to messages
+    messages = relationship("ConversationMessage", back_populates="conversation", cascade="all, delete-orphan")
+
+    def __repr__(self):
+        return f"<Conversation(id={self.id}, thread_id={self.thread_id}, status={self.status})>"
+
+
+class ConversationMessage(Base):
+    """
+    Individual message within a conversation.
+    
+    Stores both user messages and assistant responses with their metadata,
+    citations, and processing information.
+    """
+    __tablename__ = "conversation_messages"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    
+    # Link to conversation
+    conversation_id = Column(UUID(as_uuid=True), ForeignKey("conversations.id"), nullable=False, index=True)
+    
+    # Message details
+    role = Column(String(20), nullable=False)  # user, assistant, system
+    content = Column(Text, nullable=False)
+    
+    # Message metadata
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    
+    # Processing metadata
+    processing_time_ms = Column(Integer, nullable=True)
+    token_count = Column(Integer, nullable=True)
+    
+    # RAG-specific metadata
+    retrieval_results = Column(JSON, nullable=True)  # Context chunks used
+    citations = Column(JSON, nullable=True)  # Citation metadata
+    
+    # OpenAI metadata
+    openai_message_id = Column(String(255), nullable=True)  # OpenAI message ID
+    finish_reason = Column(String(50), nullable=True)  # stop, length, content_filter, etc.
+    
+    # Message status and error handling
+    status = Column(String(20), default="completed")  # processing, completed, failed
+    error_message = Column(Text, nullable=True)
+    
+    # Relationship back to conversation
+    conversation = relationship("Conversation", back_populates="messages")
+
+    def __repr__(self):
+        return f"<ConversationMessage(id={self.id}, conversation_id={self.conversation_id}, role={self.role})>"
+
+
+def generate_conversation_title(first_message: str, max_length: int = 50) -> str:
+    """
+    Generate a conversation title from the first user message.
+    
+    Args:
+        first_message: The first user message in the conversation
+        max_length: Maximum length for the title
+        
+    Returns:
+        A cleaned and truncated title
+    """
+    # Clean and truncate the message
+    title = first_message.strip()
+    
+    # Remove newlines and extra spaces
+    title = " ".join(title.split())
+    
+    # Truncate if too long
+    if len(title) > max_length:
+        title = title[:max_length-3] + "..."
+    
+    # Fallback for very short or empty messages
+    if len(title) < 3:
+        title = "New Conversation"
+    
+    return title

@@ -1,3 +1,8 @@
+#!/usr/bin/env python3
+"""
+Background worker module for document processing.
+Usage: python -m app.worker
+"""
 import os
 import asyncio
 import hashlib
@@ -259,6 +264,11 @@ def start_worker():
     worker.work(with_scheduler=True)
 
 
-if __name__ == '__main__':
-    # Allow running worker directly
+def main():
+    """Entry point for module execution."""
     start_worker()
+
+
+# Only execute when run as main script or directly as module
+if __name__ == '__main__':
+    main()

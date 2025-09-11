@@ -8,7 +8,8 @@ from fastapi.responses import JSONResponse
 import uvicorn
 
 from app.core.config import settings
-from app.routers import health, chat, uploads, retrieval
+from app.routers import health, uploads, retrieval
+from app.routers import chat_threaded as chat
 
 
 # Configure structured logging for HIPAA compliance
